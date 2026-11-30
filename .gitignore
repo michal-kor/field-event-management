@@ -1,0 +1,29 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# Agent local outbox (runtime data)
+**/data/*.db
+**/data/*.db-wal
+**/data/*.db-shm
+
+# Python cache (tools/send_event.py)
+__pycache__/
+*.pyc
+
+# Generated VAPID keys (dev only, generated on first run)
+**/vapid-keys.json
+
+# Angular
+client/node_modules/
+client/dist/
+client/.angular/
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json

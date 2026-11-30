@@ -1,0 +1,15 @@
+<Project>
+  <!--
+    Shared build settings for every .NET project in the repo.
+    Target framework is defined once here: .NET 10 is the current LTS.
+    To build on .NET 8 instead, change TargetFramework to net8.0 and the
+    Microsoft.* package versions in Directory.Packages.props to 8.0.x.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

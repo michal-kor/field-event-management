@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Wire contract shared by the Agent (producer) and the Api (consumer). No dependencies. -->
+</Project>

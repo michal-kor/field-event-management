@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+    The Agent: an independent, always-on service (Generic Host) that
+      - exposes an HTTPS webhook for push-style sources (Kestrel minimal API),
+      - can host pull-style source adapters (background services),
+      - stores every accepted event in a local durable outbox (SQLite),
+      - forwards the outbox to the central server with retries.
+    Runs as a console app in development and as a Windows Service in production.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\FieldEvents.Contracts\FieldEvents.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="FieldEvents.Agent.Tests" />
+  </ItemGroup>
+</Project>

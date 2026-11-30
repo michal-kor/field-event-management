@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FieldEvents.Contracts/FieldEvents.Contracts.csproj" />
+    <Project Path="src/FieldEvents.Domain/FieldEvents.Domain.csproj" />
+    <Project Path="src/FieldEvents.Application/FieldEvents.Application.csproj" />
+    <Project Path="src/FieldEvents.Infrastructure/FieldEvents.Infrastructure.csproj" />
+    <Project Path="src/FieldEvents.Api/FieldEvents.Api.csproj" />
+    <Project Path="src/FieldEvents.Agent/FieldEvents.Agent.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FieldEvents.Domain.Tests/FieldEvents.Domain.Tests.csproj" />
+    <Project Path="tests/FieldEvents.Application.Tests/FieldEvents.Application.Tests.csproj" />
+    <Project Path="tests/FieldEvents.Agent.Tests/FieldEvents.Agent.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,16 @@
+info: DbInitializer[0]
+      Seeded demo users: dispatcher, tech1, tech2
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: https://localhost:7001
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: <repo>\src\FieldEvents.Api
+warn: FieldEvents.Infrastructure.Push.VapidKeyProvider[0]
+      Generated new VAPID keys at <repo>\src\FieldEvents.Api\vapid-keys.json (development only - use a secret store in production)
+info: FieldEvents.Application.Events.EventIngestionService[0]
+      Event e0ba5079-65db-446b-828e-8c8ddd60904a 'Pressure alarm - sensor S-17' stored (source sensor-north)
+info: FieldEvents.Application.Notifications.NotificationService[0]
+      New event e0ba5079-65db-446b-828e-8c8ddd60904a: real-time to online dispatchers, push to 1 offline

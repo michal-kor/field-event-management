@@ -1,0 +1,32 @@
+<Project>
+  <!--
+    Central Package Management: every NuGet version is pinned in one place.
+    Versions checked November 2026. .NET 10 is the current LTS (supported until Nov 2028);
+    10.0.15 is the November 2026 security patch.
+    .NET 11 (released Nov 2026) is an STS release - LTS was chosen deliberately for a system
+    that is expected to live in production for years.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Server (ASP.NET Core / EF Core ship with every .NET patch) -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageVersion Include="WebPush" Version="1.0.12" />
+    <!-- Not used directly: WebPush depends on Newtonsoft.Json >= 10.0.3, which has a known high severity
+         vulnerability (GHSA-5crp-9r3c-p9vr). Pinned to a patched version via FieldEvents.Infrastructure. -->
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+    <!-- Abstractions only (no runtime code of their own); at run time the patched shared framework is used -->
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
+    <!-- Agent -->
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.0" />
+    <!-- Tests: xUnit v3 -->
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.10.0" />
+    <PackageVersion Include="xunit.v3" Version="3.2.2" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+</Project>

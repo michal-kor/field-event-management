@@ -1,0 +1,40 @@
+### Manual API checks (VS / VS Code REST Client / Rider)
+@api = https://localhost:7001
+
+### 1. Login as dispatcher
+# @name login
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "dispatcher", "password": "Pass123!" }
+
+### 2. List active events
+GET {{api}}/api/events
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 3. Technicians with live presence
+GET {{api}}/api/technicians
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 4. Simulate the Agent directly (bypasses the Agent - useful for isolating problems)
+POST {{api}}/api/ingest/events
+Content-Type: application/json
+X-Agent-Key: DEV-ONLY-agent-key-7f3c2a
+
+{
+  "eventId": "3f2b8a4e-1c1d-4e55-9d6a-0a1b2c3d4e5f",
+  "sourceId": "manual-portal",
+  "title": "Direct ingest test",
+  "description": "Sent straight to the server",
+  "priority": "High",
+  "occurredAt": "2026-11-26T10:00:00Z",
+  "receivedAt": "2026-11-26T10:00:01Z"
+}
+
+### 5. Same request again -> 200 Duplicate=true (idempotency)
+
+### 6. Without agent key -> 401
+POST {{api}}/api/ingest/events
+Content-Type: application/json
+
+{}

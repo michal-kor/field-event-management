@@ -1,0 +1,32 @@
+info: FieldEvents.Agent.Forwarding.OutboxForwarderService[0]
+      Outbox forwarder started -> https://localhost:7001
+info: FieldEvents.Agent.Sources.SourceAdaptersHostedService[0]
+      Starting 0 pull-based source adapter(s)
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: https://localhost:7101
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: <repo>\src\FieldEvents.Agent
+info: FieldEvents.Agent.Ingestion.IngestionPipeline[0]
+      Accepted event e0ba5079-65db-446b-828e-8c8ddd60904a 'Pressure alarm - sensor S-17' from source sensor-north
+info: FieldEvents.Agent.Forwarding.OutboxForwarderService[0]
+      Event e0ba5079-65db-446b-828e-8c8ddd60904a delivered to server
+warn: Webhook[0]
+      Rejected request from source sensor-north: Signature mismatch
+info: FieldEvents.Agent.Ingestion.IngestionPipeline[0]
+      Accepted event e92d5c04-6353-4dcd-bd4b-d86679f78f94 'Pressure alarm - sensor S-17' from source sensor-north
+info: FieldEvents.Agent.Ingestion.IngestionPipeline[0]
+      Accepted event 027cbaff-5a1d-49ec-b46c-9bd29a318fba 'Water leak reported by resident' from source manual-portal
+warn: FieldEvents.Agent.Forwarding.OutboxForwarderService[0]
+      Event e92d5c04-6353-4dcd-bd4b-d86679f78f94 not delivered (attempt 1), retry in 00:00:01.1583572: Server unreachable: No connection could be made because the target machine actively refused it. (localhost:7001)
+warn: FieldEvents.Agent.Forwarding.OutboxForwarderService[0]
+      Event 027cbaff-5a1d-49ec-b46c-9bd29a318fba not delivered (attempt 1), retry in 00:00:01.0557474: Server unreachable: No connection could be made because the target machine actively refused it. (localhost:7001)
+warn: FieldEvents.Agent.Forwarding.OutboxForwarderService[0]
+      Event e92d5c04-6353-4dcd-bd4b-d86679f78f94 not delivered (attempt 2), retry in 00:00:02.3438151: Server unreachable: No connection could be made because the target machine actively refused it. (localhost:7001)
+info: FieldEvents.Agent.Forwarding.OutboxForwarderService[0]
+      Event e92d5c04-6353-4dcd-bd4b-d86679f78f94 delivered to server
+info: FieldEvents.Agent.Forwarding.OutboxForwarderService[0]
+      Event 027cbaff-5a1d-49ec-b46c-9bd29a318fba delivered to server
