@@ -16,13 +16,14 @@
 
 ## דרישות מקדימות (Windows)
 
-1. **.NET 10 SDK** – https://dotnet.microsoft.com/download (בדיקה: `dotnet --version`)
-2. **Node.js 24 LTS** – https://nodejs.org (בדיקה: `node --version`). Angular 21 תומך ב-`^20.19`, `^22.12` או `^24`.
-3. **SQL Server LocalDB** – חינמי, ואין צורך ב-Docker:
+1. **Git** – https://git-scm.com/download/win (בדיקה: `git --version`)
+2. **.NET 10 SDK** – https://dotnet.microsoft.com/download (בדיקה: `dotnet --version`)
+3. **Node.js 24 LTS** – https://nodejs.org (בדיקה: `node --version`). Angular 21 תומך ב-`^20.19`, `^22.12` או `^24`.
+4. **SQL Server LocalDB** – חינמי, ואין צורך ב-Docker:
    * אם מותקן Visual Studio עם ה-Workload "ASP.NET and web development" או "Data storage", הוא כבר מותקן.
    * אחרת, מורידים את **SQL Server Express** (https://www.microsoft.com/sql-server/sql-server-downloads), ובהתקנה בוחרים **Download Media → LocalDB** ומריצים את `SqlLocalDB.msi`.
    * בדיקה: `sqllocaldb info`. הפלט אמור להכיל `MSSQLLocalDB`.
-4. **אמון בתעודת הפיתוח של HTTPS** (פעם אחת):
+5. **אמון בתעודת הפיתוח של HTTPS** (פעם אחת):
    ```powershell
    dotnet dev-certs https --trust
    ```
@@ -35,22 +36,72 @@
 
 ---
 
+## התקנה
+
+### 1. הורדת הקוד
+
+```powershell
+git clone https://github.com/michal-kor/field-event-management.git
+cd field-event-management
+```
+
+### 2. בנייה ובדיקות (.NET)
+
+```powershell
+dotnet build FieldEvents.slnx    # מוריד את חבילות NuGet ובונה את כל הפרויקטים
+dotnet test FieldEvents.slnx     # צפוי: 73 בדיקות עוברות (Domain 50, Application 10, Agent 13)
+```
+
+### 3. התקנת הלקוח (Angular)
+
+```powershell
+cd client
+npm install
+cd ..
+```
+
+### 4. אין צורך בשלבי הגדרה נוספים
+
+* **מסד הנתונים** `FieldEvents` נוצר אוטומטית ב-LocalDB בהפעלה הראשונה של השרת, יחד עם משתמשי הדמו.
+* **ה-Outbox של ה-Agent** (`src/FieldEvents.Agent/data/outbox.db`) נוצר אוטומטית בהפעלה הראשונה שלו.
+* **מפתחות ה-Push (VAPID)** נוצרים אוטומטית בהפעלה הראשונה, בקובץ `src/FieldEvents.Api/vapid-keys.json`. הקובץ לא נשמר ב-Git.
+* **המפתח בין ה-Agent לשרת** כבר מוגדר. `Agent:CentralServer:ApiKey` ב-`src/FieldEvents.Agent/appsettings.json` חייב להיות זהה ל-`AgentAuth:Agents` ב-`src/FieldEvents.Api/appsettings.json`. אם משנים אחד מהם, צריך לשנות גם את השני.
+
+---
+
 ## הרצה
 
-פותחים **3 חלונות טרמינל** בתיקיית השורש של הפרויקט:
+פותחים **3 חלונות טרמינל** בתיקיית השורש של הפרויקט, ומפעילים לפי הסדר:
 
 ```powershell
 # 1. השרת המרכזי – https://localhost:7001
 #    בהרצה הראשונה ה-DB נוצר אוטומטית, ונוצרים משתמשי דמו
-dotnet run --project src/FieldEvents.Api
+dotnet run --project src/FieldEvents.Api --launch-profile https
 
 # 2. ה-Agent – https://localhost:7101
-dotnet run --project src/FieldEvents.Agent
+dotnet run --project src/FieldEvents.Agent --launch-profile https
 
 # 3. הלקוח – http://localhost:4200
+#    הבקשות ל-/api ול-/hubs מועברות לשרת דרך proxy.conf.json
 cd client
-npm install
 npm start
+```
+
+**איך יודעים שהכול עלה:**
+
+```powershell
+Invoke-RestMethod https://localhost:7001/health   # {"status":"ok"}
+Invoke-RestMethod https://localhost:7101/health   # {"status":"ok","pendingEvents":0}
+```
+
+`pendingEvents` הוא מספר האירועים שה-Agent קיבל ועדיין לא הצליח למסור לשרת. כשהשרת זמין, המספר אמור לחזור ל-0 תוך שניות.
+
+**איך עוצרים:** `Ctrl+C` בכל אחד מחלונות הטרמינל.
+
+**בדיקה שאירוע נשמר ב-DB:**
+
+```powershell
+sqlcmd -S "(localdb)\MSSQLLocalDB" -d FieldEvents -E -W -Q "SELECT TOP 5 Id, SourceId, Title FROM Events ORDER BY CreatedAt DESC"
 ```
 
 **משתמשי דמו** (סיסמה לכולם: `Pass123!`):
@@ -84,6 +135,22 @@ npm start
 | **Idempotency** | בקשה 4 ב-`src/FieldEvents.Api/FieldEvents.Api.http`, פעמיים | בפעם השנייה: `200` עם `duplicate: true`, ואין התראה כפולה |
 | **Presence** | מתחברים כ-`tech1` בחלון Incognito | בלוח של הסדרן, הסטטוס של tech1 משתנה ל-online בזמן אמת |
 | **הקצאה, העברה, State Machine** | הסדרן מקצה ל-tech1. tech1 נכנס לאירוע ורואה רק את הכפתורים המותרים לו. אחר כך מעבירים ל-tech2 | שני הטכנאים מתעדכנים, וההיסטוריה מוצגת במסך האירוע |
+
+תיעוד של הרצה מלאה של תרחישי ה-Agent, כולל לוגים: [`docs/verification/AGENT-E2E-2026-11-30.md`](docs/verification/AGENT-E2E-2026-11-30.md).
+
+---
+
+## פתרון תקלות
+
+| תקלה | סיבה | פתרון |
+|---|---|---|
+| `running scripts is disabled on this system` בהרצת `send-event.ps1` | מדיניות ההרצה של PowerShell חוסמת סקריפטים (ברירת המחדל ב-Windows) | פעם אחת: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. אם הקוד הורד כ-ZIP: `Unblock-File .\tools\send-event.ps1`. או בלי לשנות הגדרות: `powershell -ExecutionPolicy Bypass -File .\tools\send-event.ps1` |
+| שגיאת SSL / `The SSL connection could not be established` | תעודת הפיתוח לא מאושרת | `dotnet dev-certs https --trust`. **לא** מכבים את בדיקת התעודה בקוד |
+| השרת לא עולה עם שגיאת חיבור ל-SQL | LocalDB לא מותקן או לא רץ | `sqllocaldb info` אמור להציג `MSSQLLocalDB`. אם לא: `sqllocaldb create MSSQLLocalDB -s` (ההתקנה מוסברת בדרישות המקדימות) |
+| `pendingEvents` נשאר גדול מ-0 | ה-Agent לא מצליח למסור לשרת | בודקים שהשרת רץ (`https://localhost:7001/health`) ומחפשים בלוג של ה-Agent שורות `not delivered`. `HTTP 401` שם אומר שהמפתח ב-Agent לא תואם ל-`AgentAuth` בשרת |
+| `address already in use` בפורט 7001 / 7101 / 4200 | תהליך קודם עדיין רץ | סוגרים את הטרמינל הקודם, או מוצאים את התהליך: `Get-NetTCPConnection -LocalPort 7101 -State Listen` |
+| `The name 'SelfRegisteredExtensions' does not exist` בבניית הבדיקות | קובץ שנוצר אוטומטית ב-`obj` נשאר ריק אחרי בנייה שנקטעה (למשל כשהדיסק התמלא) | מוחקים את תיקיית `obj` של פרויקט הבדיקות ובונים שוב |
+| `There is not enough space on the disk` | אין מקום פנוי בכונן | מפנים מקום. הבנייה, LocalDB וה-Outbox צריכים כולם לכתוב לדיסק |
 
 ---
 
